@@ -1932,8 +1932,8 @@ function resetStageIdle() {
   $('stageTip').textContent = '生成的图片和视频保留 24 小时，请及时下载';
   $('idleTitle').textContent = state.mode === 'image' ? '描述一句话，开始出片' : '写一句画面，生成一段视频';
   $('idleSub').textContent = state.mode === 'image'
-    ? '在上方写下你想要的画面，选好比例和分辨率，点「生成图片」；有参考图可以一起选上'
-    : '在上方写下视频画面，选好清晰度和时长，点「生成视频」；支持 4–15 秒和最多 9 张参考图';
+    ? '在上方写下你想要的画面，选好比例和分辨率，点「生成图片」；'
+    : '在上方写下视频画面，选好清晰度和时长，点「生成视频」；';
   renderMeta();
 }
 function startProgress(kind) {
