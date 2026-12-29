@@ -1,0 +1,1507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星盘计费 · 接口自动测试工具</title>
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --text:#1f1d1a; --muted:#6b665f; --line:#e4e0d8;
+  --accent:#1f6f5c; --accent-weak:#e6f2ee; --code-bg:#f3f1ec;
+  --pass:#1a7f4b; --pass-bg:#e6f5ec; --fail:#c0392b; --fail-bg:#fdecea;
+  --skip:#8a6d1f; --skip-bg:#fbf3df; --run:#1f5fa8; --run-bg:#e8f0fb; --warn-bg:#fff6e5; --warn-line:#f0c36d;
+}
+[data-theme="dark"]{
+  --bg:#14171a; --card:#1c2024; --text:#e8e6e1; --muted:#9aa1a8; --line:#2e343a;
+  --accent:#5cc9a7; --accent-weak:#16322b; --code-bg:#23282d;
+  --pass:#5fd08a; --pass-bg:#14301f; --fail:#ff8a7a; --fail-bg:#3a1c18;
+  --skip:#e2c06a; --skip-bg:#332a12; --run:#84b6f5; --run-bg:#16283f; --warn-bg:#2e2616; --warn-line:#7a5c1e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 12px 40px}
+header.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.top-inner{max-width:1000px;margin:0 auto;padding:8px 12px 8px}
+.top-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px;letter-spacing:.2px;margin-right:auto}
+.pill{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--accent-weak);color:var(--accent);white-space:nowrap}
+.pill.running{background:var(--run-bg);color:var(--run)}
+.pill.done{background:var(--pass-bg);color:var(--pass)}
+.linkbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.linkbtn:active{transform:translateY(1px)}
+.counts{display:flex;gap:14px;align-items:baseline;margin-top:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.counts b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--text);margin-left:3px}
+.counts .c-pass b{color:var(--pass)} .counts .c-fail b{color:var(--fail)} .counts .c-skip b{color:var(--skip)}
+.counts .spacer{flex:1}
+.progress-line{display:flex;align-items:center;gap:8px;margin-top:6px}
+.progress{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+#bar{height:100%;width:0%;background:var(--accent);transition:width .18s ease}
+#progText{font-size:12px;color:var(--muted);white-space:nowrap;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 14px;margin-top:12px}
+section.card h2{font-size:14px;margin:0 0 8px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 3px}
+input[type=text],input[type=password],input[type=url]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);outline:none}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.switchline{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:8px;cursor:pointer;user-select:none}
+.warnbox{border:1px dashed var(--warn-line);background:var(--warn-bg);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+.warnbox.red{border:1px solid #d9534f;background:var(--fail-bg);color:#a5281c}
+[data-theme="dark"] .warnbox.red{color:#ff9c8f}
+.warnbox ul{margin:4px 0 0;padding-left:18px}
+.warnbox li{margin:2px 0}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.mode{display:flex;align-items:flex-start;gap:6px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer;background:var(--bg);flex:1 1 220px}
+.mode input{margin-top:3px}
+.mode b{display:block;font-size:13.5px}
+.mode span{font-size:12px;color:var(--muted)}
+.mode.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.subopts{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;background:var(--bg)}
+.subopts .t{font-size:12.5px;font-weight:600;margin-bottom:2px}
+.radio-row{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:4px}
+.radio-row label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.actions{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:9px;padding:9px 18px;font-size:14.5px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+[data-theme="dark"] .btn{color:#08130f}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:var(--bg);color:var(--text);border:1px solid var(--line);font-weight:500;font-size:13px;padding:7px 12px}
+#banner{margin-top:10px;border-radius:9px;padding:9px 11px;font-size:13px;display:none;word-break:break-word}
+#banner.err{display:block;background:var(--fail-bg);color:var(--fail);border:1px solid currentColor}
+#banner.info{display:block;background:var(--run-bg);color:var(--run);border:1px solid currentColor}
+.toolbar{display:flex;align-items:center;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:5px 14px;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+[data-theme="dark"] .seg button.on{color:#08130f}
+.toolbar .count-note{font-size:12px;color:var(--muted);margin-left:auto}
+#list{display:flex;flex-direction:column;gap:6px}
+.case{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:9px;padding:7px 10px;display:grid;grid-template-columns:30px minmax(180px,1.7fr) minmax(150px,1.05fr) minmax(170px,1.25fr) auto;gap:4px 10px;align-items:center;font-size:13px}
+.case.hidden-by-filter{display:none}
+.case.pass{border-left-color:var(--pass)} .case.fail{border-left-color:var(--fail)} .case.skip{border-left-color:var(--skip)} .case.run{border-left-color:var(--run)}
+.c-idx{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.c-name{display:flex;align-items:center;gap:6px;min-width:0;font-weight:500}
+.c-title{overflow-wrap:anywhere}
+.badge{flex:none;font-size:11.5px;line-height:1;padding:4px 7px;border-radius:99px;font-weight:600;white-space:nowrap}
+.badge.pending{background:var(--code-bg);color:var(--muted)}
+.badge.run{background:var(--run-bg);color:var(--run)}
+.badge.pass{background:var(--pass-bg);color:var(--pass)}
+.badge.fail{background:var(--fail-bg);color:var(--fail)}
+.badge.skip{background:var(--skip-bg);color:var(--skip)}
+.c-exp,.c-act{font-size:12.5px;min-width:0;overflow-wrap:anywhere;color:var(--muted)}
+.c-act{color:var(--text);font-variant-numeric:tabular-nums}
+.c-exp .k,.c-act .k{display:none;color:var(--muted);font-size:11px;margin-right:4px}
+.c-more{border:1px solid var(--line);background:transparent;border-radius:7px;font-size:11.5px;padding:3px 8px;color:var(--muted);cursor:pointer}
+.c-detail{grid-column:1 / -1;border-top:1px dashed var(--line);margin-top:5px;padding-top:6px;font-size:12.5px;color:var(--text)}
+.c-detail .lbl{font-weight:600;color:var(--muted);font-size:11.5px;margin-right:4px}
+.c-detail ul{margin:3px 0 6px;padding-left:18px}
+.c-detail li{color:var(--fail)}
+.c-detail pre{margin:4px 0 0;padding:8px;background:var(--code-bg);border-radius:7px;white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:260px;overflow:auto}
+.c-detail .hintbox{margin-top:6px;border:1px dashed var(--warn-line);background:var(--warn-bg);border-radius:7px;padding:6px 8px;font-size:12.5px}
+.c-detail .metaline{color:var(--muted);font-size:12px;margin-top:4px;word-break:break-all}
+.c-detail .skipnote{color:var(--skip)}
+footer{max-width:1000px;margin:18px auto 0;padding:0 14px;font-size:12px;color:var(--muted);line-height:1.7}
+@media (max-width:760px){
+  .case{grid-template-columns:26px 1fr auto;grid-template-areas:"idx name more" "exp exp exp" "act act act";gap:2px 8px;padding:8px 10px}
+  .c-idx{grid-area:idx}.c-name{grid-area:name}.c-more{grid-area:more}.c-exp{grid-area:exp}.c-act{grid-area:act}
+  .c-exp .k,.c-act .k{display:inline}
+  .c-exp,.c-act{padding-left:2px}
+  .c-detail{grid-area:auto}
+  .counts b{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div class="brand">星盘计费 · 接口自动测试工具</div>
+      <span id="statePill" class="pill">未开始</span>
+      <button id="btnTheme" class="linkbtn" type="button">深色模式</button>
+    </div>
+    <div class="counts">
+      <span>总计<b id="cTotal">0</b></span>
+      <span class="c-pass">通过<b id="cPass">0</b></span>
+      <span class="c-fail">失败<b id="cFail">0</b></span>
+      <span class="c-skip">跳过<b id="cSkip">0</b></span>
+      <span class="spacer"></span>
+      <button id="btnCopy" class="linkbtn" type="button">复制结果</button>
+    </div>
+    <div class="progress-line">
+      <div class="progress"><div id="bar"></div></div>
+      <span id="progText">第 0 / 共 0</span>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <section class="card" id="settings">
+    <h2>① 接口设置</h2>
+    <label class="f" for="base">接口地址（Worker 根地址）</label>
+    <input id="base" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://billing.diytool.online">
+    <div class="hint">默认 <code>https://billing.diytool.online</code>，可改成自己的 Worker 地址（末尾不要带 /api）。</div>
+
+    <label class="f" for="token">管理 Token（ADMIN_TOKEN）</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="填写总后台管理 Token（只读体检可不填）">
+    <div class="hint"><b>只存在本页内存，不保存不上传</b>（只在点「开始测试」后作为 Authorization 头发给上面的接口地址）。</div>
+    <label class="switchline"><input id="remember" type="checkbox"> 记住到本机 localStorage（默认关；开启有风险）</label>
+    <div id="rememberWarn" class="warnbox" style="display:none">⚠ 开启后 Token 会以明文写进本机 localStorage（键名 <code>xingpan_test_token_v1</code>）。本机其他脚本、浏览器扩展或任何能用这台设备的人都能读到；公共/共用设备请勿开启。关掉开关会立即清除已保存的 Token。</div>
+
+    <div class="warnbox" id="originNotice"></div>
+
+    <h2 style="margin-top:14px">② 测试档位</h2>
+    <div class="modes">
+      <label class="mode on" id="modeRo"><input type="radio" name="suite" value="readonly" checked><span><b>只读体检</b><span>不发任何写入请求，可安全在线上跑；也支持不带 Token 运行。</span></span></label>
+      <label class="mode" id="modeFull"><input type="radio" name="suite" value="full"><span><b>完整测试（会写入）</b><span>建工具 / 等级 / 场景 / 价目 / Key → 扣费与幂等 → 各拦截分支 → 清理。</span></span></label>
+    </div>
+
+    <div id="fullOpts" style="display:none">
+      <div class="warnbox red">
+        <b>注意：完整测试会在线上创建测试数据（工具/等级/场景/价目/Key/调用日志），末尾可一键清理。</b>
+        <ul>
+          <li>清理顺序：硬删测试 Key（连带清掉它的日志/请求记录）→ 删价目 → 停用并删除场景 → 删除等级 → 硬删测试工具。</li>
+          <li>Worker 的硬删规则：Key 可硬删（连带日志/请求/指纹标记）；工具仅在「无任何 Key（含已软删）、无场景、无价目」时才允许硬删，否则返回 409 <code>TOOL_HAS_KEYS</code> / <code>TOOL_HAS_CONFIG</code>，此时测试数据会保留，可自动或手动把测试工具置为「停用」。</li>
+          <li>测试工具名以「自动测试-」开头，方便在后台辨认。</li>
+        </ul>
+      </div>
+      <div class="subopts">
+        <div class="t">清理方式</div>
+        <div class="radio-row">
+          <label><input type="radio" name="cleanup" value="purge" checked> 硬删清理（推荐，清干净）</label>
+          <label><input type="radio" name="cleanup" value="disable"> 只停用测试工具（保留数据，不硬删）</label>
+        </div>
+        <label class="switchline"><input id="autoDisable" type="checkbox" checked> 硬删清理任一步失败时，自动停用测试工具并说明数据保留</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnRun" class="btn" type="button">开始测试</button>
+      <span class="hint" id="runHint" style="margin:0">先选档位，再点「开始测试」；过程会逐条实时显示。</span>
+    </div>
+    <div id="banner"></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="seg" id="segFilter">
+      <button type="button" data-f="all" class="on">全部</button>
+      <button type="button" data-f="fail">失败</button>
+    </div>
+    <span class="count-note" id="filterNote"></span>
+  </div>
+  <div id="list"></div>
+</div>
+<footer>
+  参照实现：<b>Worker 版本 v4</b>（worker-single-v4.js 的 /api/charge 与 /admin/api/* 契约）<br>
+  测试时间：<span id="footTime">—</span>　·　结果统计：<span id="footStats">—</span><br>
+  本页是纯本地单文件网页：除你填写的接口地址外不向任何地方发请求；Token 不保存不上传（除非手动开启「记住到本机」）。
+</footer>
+<script>
+"use strict";
+var DEFAULT_BASE = "https://billing.diytool.online";
+var WORKER_VERSION_LABEL = "worker-single-v4（v4）";
+var LS_TOKEN = "xingpan_test_token_v1";
+var LS_BASE = "xingpan_test_base_v1";
+var LS_THEME = "xingpan_test_theme_v1";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); }
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function fmtTime(d){ if(!d) return "—"; return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds()); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function clip(s, n){ s = String(s === undefined || s === null ? "" : s); return s.length > n ? s.slice(0, n) + "\n…（已截断，共 " + s.length + " 字符）" : s; }
+function prettyBody(text){
+  if (text === undefined || text === null || text === "") return "（空响应体）";
+  var t = String(text);
+  try { t = JSON.stringify(JSON.parse(t), null, 2); } catch (e) {}
+  return clip(t, 1400);
+}
+
+var state = {
+  base: DEFAULT_BASE,
+  token: "",
+  mode: "readonly",
+  cleanMode: "purge",
+  autoDisable: true,
+  running: false,
+  filter: "all",
+  cases: [],
+  ctx: {},
+  currentName: "",
+  startedAt: null,
+  finishedAt: null,
+  lastRunMode: "",
+  lastBase: ""
+};
+
+/* ---------------- 浏览器所处来源 / 提示文案 ---------------- */
+function pageOrigin(){ return (location.protocol === "file:") ? null : location.origin; }
+function baseOrigin(){ try { return new URL(state.base).origin; } catch(e){ return ""; } }
+function corsMeta(){
+  var po = pageOrigin(), bo = baseOrigin();
+  if (po === null) return "CORS：file:// 页面（Origin=null）";
+  if (po === bo) return "CORS：同源（无需跨域）";
+  return "CORS：跨域请求可读到响应体 → CORS 已放行（ACAO 响应头浏览器不暴露给 JS，无法直接读出）";
+}
+function originLabel(){ return (location.protocol === "file:") ? "null（file:// 本地文件）" : location.origin; }
+function adminOriginsHint(){
+  return "来源 null 不在 ADMIN_ORIGINS 白名单 / 请把 null 加进 ADMIN_ORIGINS（Cloudflare 后台 → 你的 Worker → 设置 → Variables，添加 ADMIN_ORIGINS=null，保存后重新 Deploy 才生效）";
+}
+function corsBlockHint(path){
+  path = String(path || "");
+  if (path.indexOf("/admin/api/") === 0) {
+    return "HTTP 403 CORS_ORIGIN_NOT_ALLOWED：" + adminOriginsHint() + "。";
+  }
+  if (path.indexOf("/tool/api/") === 0) {
+    return "HTTP 403 CORS_ORIGIN_NOT_ALLOWED：当前页面来源不在测试工具的 cors_origins 白名单里（工具白名单不接受 null）。" + adminOriginsHint() + "；完整测试会把当前页面来源自动写进测试工具的 cors_origins（file:// 下的 null 无法写入，请改用 https 域名或 http://localhost 打开本页）。";
+  }
+  return "HTTP 403 CORS_ORIGIN_NOT_ALLOWED：当前页面来源不在该 Key 所属工具的 cors_origins 白名单里（工具白名单不接受 null）。" + adminOriginsHint() + "；另外 /api/charge 带 X-Api-Key 时会先发 OPTIONS 预检，预检只认各工具的 cors_origins：file:// 页面会被拦截，请改用 https 域名或 http://localhost 打开本页（完整测试会自动把当前来源写进测试工具的 cors_origins）。";
+}
+function netFailHint(path){
+  path = String(path || "");
+  if (path.indexOf("/admin/api/") === 0) {
+    return "浏览器拦下了请求（fetch 抛错：无网络，或 CORS 预检/响应被拒）。本页从 file:// 打开时 Origin 是 null：" + adminOriginsHint() + "。";
+  }
+  if (path.indexOf("/tool/api/") === 0) {
+    return "浏览器拦下了请求（fetch 抛错）：/tool/api/* 带 X-Tool-Token 会先发 OPTIONS 预检，预检只认各工具的 cors_origins；并且当前页面来源必须在该工具的 cors_origins 里。" + adminOriginsHint() + "。file:// 的 null 无法加入工具白名单，请把本页放到 https 域名或 http://localhost 打开，完整测试会自动把该来源写进测试工具的 cors_origins。";
+  }
+  return "浏览器拦下了请求（fetch 抛错）：/api/charge 带 X-Api-Key 时会先发 OPTIONS 预检，预检只认各工具的 cors_origins（不接受 null）；无 Origin 校验的错误响应也会被浏览器按 CORS 拦截。" + adminOriginsHint() + "。完整测试请在 https 域名或 http://localhost 打开的页面上跑（会自动把该来源写进测试工具的 cors_origins）；file:// 页面可正常跑「只读体检」里不带自定义请求头的部分。";
+}
+
+/* ---------------- 通用请求 ---------------- */
+function request(opts){
+  opts = opts || {};
+  var method = opts.method || "GET";
+  var path = opts.path || "/";
+  var url = String(state.base).replace(/\/+$/, "") + path;
+  var headers = {};
+  Object.keys(opts.headers || {}).forEach(function(k){ if (opts.headers[k] !== undefined && opts.headers[k] !== null) headers[k] = opts.headers[k]; });
+  var body;
+  if (opts.rawBody !== undefined) { body = opts.rawBody; }
+  else if (opts.json !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(opts.json); }
+  var timeoutMs = opts.timeoutMs || 15000;
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, timeoutMs);
+  var t0 = performance.now();
+  var init = { method: method, headers: headers, signal: ctrl.signal, cache: "no-store" };
+  if (body !== undefined) init.body = body;
+  return fetch(url, init).then(function(res){
+    return res.text().then(function(text){
+      return { res: res, text: text };
+    }, function(){ return { res: res, text: "" }; });
+  }).then(function(x){
+    clearTimeout(timer);
+    var ms = Math.max(1, Math.round(performance.now() - t0));
+    var res = x.res, text = x.text, data = null, parseErr = null;
+    try { data = text ? JSON.parse(text) : null; } catch (pe) { parseErr = pe; }
+    var code = "";
+    if (data && typeof data === "object" && !Array.isArray(data)) {
+      if (data.ok === true) code = "ok";
+      else if (typeof data.code === "string" && data.code) code = data.code;
+    }
+    return { ok:true, err:null, method:method, path:path, url:url, status:res.status, text:text, data:data, parseErr:parseErr,
+      code:code, ct:res.headers.get("content-type") || "", acao:res.headers.get("access-control-allow-origin") || "", ms:ms };
+  }, function(err){
+    clearTimeout(timer);
+    var ms = Math.max(1, Math.round(performance.now() - t0));
+    var isTimeout = !!(err && err.name === "AbortError");
+    return { ok:false, err:err, timeout:isTimeout, method:method, path:path, url:url, status:0, text:"", data:null, parseErr:null,
+      code:"", ct:"", acao:"", ms:ms };
+  });
+}
+function reqLine(call){ return call.method + " " + call.path; }
+function netActual(call){ return call.timeout ? ("超时（>" + (call.timeoutMs || 15000) + "ms）") : "网络/CORS 拦截（fetch 抛错） · " + call.ms + "ms"; }
+
+/* 判定一次请求：状态码 + 业务码 + Content-Type/JSON 合法性；extra(call) 返回额外问题数组 */
+function checkCall(call, expect, extra, opt){
+  opt = opt || {};
+  var expectLabel = expect ? ("HTTP " + expect.status + " · " + expect.code) : (opt.expectLabel || "—");
+  if (call.err) {
+    var hint = call.timeout ? "请求超时：接口没在 15 秒内响应，检查接口地址或网络。" : netFailHint(call.path);
+    return { pass:false, expectLabel:expectLabel, actual:netActual(call), issues:[ call.timeout ? "请求超时" : "fetch 抛错：请求没拿到可读响应（无网络 / 被浏览器按 CORS 拦截）" ],
+      hint:hint, responseText:String((call.err && call.err.message) || call.err || ""), call:call, meta:reqLine(call) + " → " + call.url };
+  }
+  var issues = [];
+  if (expect) {
+    if (call.status !== expect.status) issues.push("状态码：期望 " + expect.status + "，实际 " + call.status);
+    if (call.code !== expect.code) issues.push("业务码：期望 " + expect.code + "，实际 " + (call.code || "（无 code）"));
+  }
+  if (!/application\/json/i.test(call.ct)) issues.push("Content-Type 不是 application/json（实际：" + (call.ct || "空") + "）");
+  if (call.parseErr) issues.push("响应体不是合法 JSON");
+  if (!call.parseErr && call.data && typeof call.data === "object" && !Array.isArray(call.data) && typeof call.data.ok === "boolean") {
+    if (expect && expect.code === "ok" && call.data.ok !== true) issues.push("响应 ok 字段不是 true");
+    if (expect && expect.code !== "ok" && call.data.ok !== false) issues.push("错误响应的 ok 字段不是 false");
+  }
+  var hint = "";
+  if (call.code === "CORS_ORIGIN_NOT_ALLOWED") hint = corsBlockHint(call.path);
+  if (extra) {
+    var more = null;
+    try { more = extra(call); } catch (e) { more = ["附加校验异常：" + String((e && e.message) || e)]; }
+    if (more && more.length) issues = issues.concat(more);
+  }
+  return { pass: issues.length === 0, expectLabel: expectLabel, actual: "HTTP " + call.status + " · " + (call.code || "（无 code）") + " · " + call.ms + "ms",
+    issues: issues, hint: hint, responseText: call.text, call: call,
+    meta: reqLine(call) + " → " + call.url + " · 耗时 " + call.ms + "ms · Content-Type: " + (call.ct || "空") + " · " + corsMeta() };
+}
+
+/* 简单只读用例：请求一次并按期望判定 */
+function plainRun(builder, expect, extra, opt){
+  return function(){ return request(builder()).then(function(call){ return checkCall(call, expect, extra, opt); }); };
+}
+function prepFail(call, what){
+  if (call.err) {
+    var r = checkCall(call, null, null, { expectLabel: "—" });
+    return { pass:false, actual:r.actual, issues:["准备步骤失败：" + what + " → " + r.actual], hint:r.hint, responseText:String((call.err && call.err.message) || call.err), meta:reqLine(call) + " → " + call.url };
+  }
+  return { pass:false, actual:"HTTP " + call.status + " · " + (call.code || "（无 code）") + " · " + call.ms + "ms",
+    issues:["准备步骤失败：" + what + " → HTTP " + call.status + " " + (call.code || "") + " " + String((call.data && call.data.message) || "")],
+    hint: call.code === "CORS_ORIGIN_NOT_ALLOWED" ? corsBlockHint(call.path) : "", responseText:call.text, meta:reqLine(call) + " → " + call.url };
+}
+function addIssue(r, msg){ r.pass = false; if (!r.issues) r.issues = []; r.issues.push(msg); return r; }
+function restoreNote(r, restored, what){
+  if (restored) { r.actual += " · 已恢复" + what; }
+  else { addIssue(r, "测后恢复失败：" + what + " 未能恢复原状态，请到管理后台手动检查测试工具"); }
+  return r;
+}
+
+function keyProbeBlocked(what){
+  return { skip:true, reason:"浏览器限制（不是接口错误）：/api/charge 带 X-Api-Key 属于非简单请求，浏览器会先发 OPTIONS 预检；预检只放行各工具 cors_origins 里的来源，当前页面来源（" + originLabel() + "）不在任何工具的白名单里时浏览器会直接拦下，读不到 " + what + " 的响应。此分支在「完整测试」里会真实校验（测试工具会把当前页面来源写进 cors_origins，预检放行后即可读到 401 INVALID_API_KEY）。" };
+}
+
+/* ---------------- 只读体检用例 ---------------- */
+var RO_BODY = { tool_id: "tool_selftest", request_id: "req-selftest-0001", scene: "sc_00000000" };
+function textHeaders(extra){
+  var h = { "Content-Type": "text/plain;charset=UTF-8" };
+  Object.keys(extra || {}).forEach(function(k){ h[k] = extra[k]; });
+  return h;
+}
+function readonlyDefs(){
+  var defs = [];
+  function D(name, expect, run){ defs.push({ name:name, expect:expect, phase:"ro", run:run }); }
+
+  D("GET /api/health（不存在的路径）", "HTTP 404 · NOT_FOUND",
+    function(){
+      return request({ method:"GET", path:"/api/health" }).then(function(call){
+        if (call.err) {
+          return { skip:true, reason:"浏览器读不到顶层 404：Worker 对未知路径直接返回 404 NOT_FOUND，没有加 Access-Control-Allow-Origin，跨域页面 fetch 会抛错（属预期）。404 契约改由「不存在的管理接口路径（带正确 Token）」验证；若其他用例也全部网络失败，请先检查接口地址 / 网络 / ADMIN_ORIGINS。" };
+        }
+        return checkCall(call, { status:404, code:"NOT_FOUND" });
+      });
+    });
+
+  D("GET /api/health 跨域可读性 / CORS 头", "跨域读不到（无 CORS 头）→ 记为跳过", function(){
+      return request({ method:"GET", path:"/api/health" }).then(function(call){
+        if (call.err) {
+          return { skip:true, reason:"跳过（符合 v4 实现）：未知路径的顶层 404 由 Worker 入口直接返回，不经过 /api/charge 的 CORS 补头逻辑，跨域浏览器读不到它。浏览器 JS 本身也读不到 Access-Control-Allow-Origin 响应头；只要跨域 fetch 能读到响应体，就说明 CORS 已放行（同源无需 CORS）。" };
+        }
+        return { pass:true, expectLabel:"能读到 404 响应体（说明 CORS 放行或同源）",
+          actual:"HTTP " + call.status + " · " + (call.code || "") + " · " + call.ms + "ms · " + corsMeta(),
+          issues:[], hint:"", responseText:call.text, meta:reqLine(call) + " → " + call.url + " · Content-Type: " + (call.ct || "空") + " · " + corsMeta() };
+      });
+    });
+
+  D("GET /api/charge（方法不允许）", "HTTP 405 · METHOD_NOT_ALLOWED", plainRun(function(){ return { method:"GET", path:"/api/charge" }; }, { status:405, code:"METHOD_NOT_ALLOWED" }));
+
+  D("POST /api/charge 空体时响应能跨域读到（CORS 补头）", "HTTP 400 · INVALID_JSON（跨域可读即 CORS 放行）",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:"" }; }, { status:400, code:"INVALID_JSON" }));
+
+  D("POST /api/charge 空请求体", "HTTP 400 · INVALID_JSON",
+    plainRun(function(){ return { method:"POST", path:"/api/charge" }; }, { status:400, code:"INVALID_JSON" }));
+
+  D("POST /api/charge 无效 JSON", "HTTP 400 · INVALID_JSON",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:"{not-json" }; }, { status:400, code:"INVALID_JSON" }));
+
+  D("POST /api/charge 空对象 {}（缺 tool_id）", "HTTP 400 · MISSING_TOOL_ID",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:"{}" }; }, { status:400, code:"MISSING_TOOL_ID" }));
+
+  D("POST /api/charge 缺 tool_id（带 request_id/scene）", "HTTP 400 · MISSING_TOOL_ID",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:JSON.stringify({ request_id:"req-selftest-0001", scene:"sc_00000000" }) }; }, { status:400, code:"MISSING_TOOL_ID" }));
+
+  D("POST /api/charge 缺 request_id", "HTTP 400 · MISSING_REQUEST_ID",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:JSON.stringify({ tool_id:"tool_selftest", scene:"sc_00000000" }) }; }, { status:400, code:"MISSING_REQUEST_ID" }));
+
+  D("POST /api/charge tool_id 格式非法", "HTTP 400 · INVALID_TOOL_ID",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:JSON.stringify({ tool_id:"x", request_id:"req-selftest-0001", scene:"sc_00000000" }) }; }, { status:400, code:"INVALID_TOOL_ID" }));
+
+  D("POST /api/charge 缺 scene", "HTTP 400 · SCENE_REQUIRED",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:JSON.stringify({ tool_id:"tool_selftest", request_id:"req-selftest-0001" }) }; }, { status:400, code:"SCENE_REQUIRED" }));
+
+  D("POST /api/charge device_token 格式错", "HTTP 400 · INVALID_DEVICE_TOKEN",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:JSON.stringify({ tool_id:"tool_selftest", request_id:"req-selftest-0001", scene:"sc_00000000", device_token:"short" }) }; }, { status:400, code:"INVALID_DEVICE_TOKEN" }));
+
+  D("POST /api/charge 合法请求体但不带 X-Api-Key", "HTTP 401 · MISSING_API_KEY",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:JSON.stringify(RO_BODY) }; }, { status:401, code:"MISSING_API_KEY" }));
+
+  D("POST /api/charge 格式错的 X-Api-Key", "HTTP 401 · INVALID_API_KEY", function(){
+    return request({ method:"POST", path:"/api/charge", headers:textHeaders({ "X-Api-Key":"bad-key" }), rawBody:JSON.stringify(RO_BODY) }).then(function(call){
+      if (call.err) return keyProbeBlocked("401 INVALID_API_KEY（格式错的 Key）");
+      return checkCall(call, { status:401, code:"INVALID_API_KEY" });
+    });
+  });
+
+  D("POST /api/charge 合法格式但不存在的 X-Api-Key", "HTTP 401 · INVALID_API_KEY", function(){
+    return request({ method:"POST", path:"/api/charge", headers:textHeaders({ "X-Api-Key":"bk_" + new Array(49).join("0") }), rawBody:JSON.stringify(RO_BODY) }).then(function(call){
+      if (call.err) return keyProbeBlocked("401 INVALID_API_KEY（不存在的合法格式 Key）");
+      return checkCall(call, { status:401, code:"INVALID_API_KEY" });
+    });
+  });
+
+  D("POST /api/charge 请求体超 16KB 上限", "HTTP 413 · BODY_TOO_LARGE",
+    plainRun(function(){ return { method:"POST", path:"/api/charge", headers:textHeaders(), rawBody:JSON.stringify({ tool_id:"tool_selftest", request_id:"req-selftest-0001", scene:"sc_00000000", pad:new Array(17001).join("x") }) }; }, { status:413, code:"BODY_TOO_LARGE" }));
+
+  D("GET /admin/api/overview 不带 Token", "HTTP 401 · ADMIN_UNAUTHORIZED",
+    plainRun(function(){ return { method:"GET", path:"/admin/api/overview" }; }, { status:401, code:"ADMIN_UNAUTHORIZED" }));
+
+  D("GET /admin/api/overview 带错误 Token", "HTTP 401 · ADMIN_UNAUTHORIZED",
+    plainRun(function(){ return { method:"GET", path:"/admin/api/overview", headers:{ "Authorization":"Bearer wrong-admin-token-for-test-000" } }; }, { status:401, code:"ADMIN_UNAUTHORIZED" }));
+
+  D("GET /admin/api/不存在的路径（带正确 Token）", "HTTP 404 · NOT_FOUND",
+    function(){
+      if (!state.token) return Promise.resolve({ skip:true, reason:"未填管理 Token：不带 Token 调管理接口会先返回 401，此项需要有效 Token 才能验证 404，已跳过（不算失败）" });
+      return request({ method:"GET", path:"/admin/api/not-exist-probe-404", headers:{ "Authorization":"Bearer " + state.token } }).then(function(call){
+        return checkCall(call, { status:404, code:"NOT_FOUND" });
+      });
+    }, true);
+
+  return defs;
+}
+
+/* ---------------- 完整测试用例 ---------------- */
+function adminCall(method, path, json){
+  var headers = {};
+  if (state.token) headers["Authorization"] = "Bearer " + state.token;
+  return request({ method:method, path:path, headers:headers, json:json });
+}
+function chargeCall(body, apiKey, pageOriginForTool){
+  var headers = { "Content-Type":"application/json", "X-Api-Key": apiKey };
+  return request({ method:"POST", path:"/api/charge", headers:headers, json:body });
+}
+function toolOf(data){
+  if (!data || typeof data !== "object") return null;
+  if (data.tool && data.tool.tool && typeof data.tool.tool === "object") return data.tool.tool;
+  if (data.tool && data.tool.id) return data.tool;
+  return null;
+}
+function detailOf(data){
+  if (!data || typeof data !== "object") return null;
+  if (data.tool && data.tool.tool) return data.tool;
+  if (data.levels || data.scenes || data.prices) return data;
+  return null;
+}
+function fullDefs(){
+  var stamp = Date.now().toString(36);
+  var pageOrig = pageOrigin();
+  var disableOnly = state.cleanMode === "disable";
+  var defs = [];
+  function D(name, expect, run, opts){
+    opts = opts || {};
+    var d = { name:name, expect:expect, phase:opts.phase || "flow", run:run };
+    if (opts.need) d.need = opts.need;
+    if (opts.skip) { d.skip = opts.skip; d.run = null; }
+    defs.push(d);
+  }
+  function needTool(ctx){ return ctx.toolId ? null : "前置步骤未成功：没有拿到测试工具 ID（创建工具失败或被跳过）"; }
+  function needKey(ctx){ return ctx.keyId && ctx.apiKey ? null : "前置步骤未成功：测试 Key 未创建成功"; }
+  function needScene1(ctx){ return ctx.scene1 ? null : "前置步骤未成功：测试场景未创建成功"; }
+
+  /* 1. 登录校验 */
+  D("管理登录：GET /admin/api/overview", "HTTP 200 · ok", function(ctx){
+    return adminCall("GET", "/admin/api/overview").then(function(call){
+      return checkCall(call, { status:200, code:"ok" }, function(c){
+        var o = c.data && c.data.overview;
+        if (!o || typeof o !== "object") return ["响应缺少 overview 字段"];
+        ctx.baseline = { tools:o.tools, keys:o.keys, total_calls:o.total_calls };
+        return [];
+      });
+    });
+  });
+
+  /* 2. 创建测试工具（count） */
+  D("创建测试工具（计费类型 count）", "HTTP 201 · ok", function(ctx){
+    var body = { name:"自动测试-" + stamp, description:"接口自动测试工具临时创建，可清理", billing_type:"count" };
+    if (pageOrig && toolCorsCapable(pageOrig)) body.cors_origins = [pageOrig];
+    return adminCall("POST", "/admin/api/tools", body).then(function(call){
+      var r = checkCall(call, { status:201, code:"ok" }, function(c){
+        var t = toolOf(c.data); var issues = [];
+        if (!t || !/^tool_[0-9a-f]{10}$/.test(t.id || "")) return ["响应里没有合法 tool.id（应为 tool_ + 10 位 hex）"];
+        if (t.billing_type !== "count") issues.push("billing_type 期望 count，实际 " + t.billing_type);
+        if (t.status !== "active") issues.push("tool.status 期望 active，实际 " + t.status);
+        if (typeof t.level_count !== "number" || t.level_count < 1) issues.push("新工具应自带 1 个等级（level_count 实际：" + t.level_count + "）");
+        if (pageOrig && toolCorsCapable(pageOrig)) {
+          var co = t.cors_origins;
+          var has = Array.isArray(co) ? co.indexOf(pageOrig) >= 0 : (typeof co === "string" && co.indexOf(pageOrig) >= 0);
+          if (!has) issues.push("cors_origins 未写入当前页面来源 " + pageOrig + "（实际：" + JSON.stringify(co) + "）");
+        }
+        return issues;
+      });
+      var t = r.call && r.call.data ? toolOf(r.call.data) : null;
+      if (t && t.id) ctx.toolId = t.id;
+      return r;
+    });
+  }, { need:null });
+
+  var ONLY_TOOL = function(ctx){ return ctx.toolId ? null : "前置步骤未成功：测试工具未创建成功"; };
+
+  /* 3. 创建等级 tst */
+  D("创建测试等级 tst", "HTTP 201 · ok", function(ctx){
+    return adminCall("POST", "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/levels", { code:"tst", name:"测试等级", sort:5, enabled:true }).then(function(call){
+      return checkCall(call, { status:201, code:"ok" }, function(c){
+        var l = c.data && c.data.level;
+        if (!l || l.code !== "tst") return ["响应 level.code 不是 tst"];
+        if (l.enabled !== true && l.enabled !== 1) return ["新等级 enabled 应为 true/1，实际 " + l.enabled];
+        return [];
+      });
+    });
+  }, { need:ONLY_TOOL });
+
+  /* 4. 创建场景 s1 */
+  D("创建测试场景 s1", "HTTP 201 · ok", function(ctx){
+    return adminCall("POST", "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/scenes", { name:"测试场景", sort:0, enabled:true }).then(function(call){
+      var r = checkCall(call, { status:201, code:"ok" }, function(c){
+        var s = c.data && c.data.scene;
+        if (!s || !/^sc_[0-9a-f]{8}$/.test(s.scene || "")) return ["响应里没有合法 scene 代码（sc_ + 8 位 hex）"];
+        return [];
+      });
+      var s = r.call && r.call.data ? r.call.data.scene : null;
+      if (s && s.scene) ctx.scene1 = s.scene;
+      return r;
+    });
+  }, { need:ONLY_TOOL });
+
+  /* 5. 未定价时建 Key 被门槛拦住 */
+  D("建 Key 门槛：场景未定价时建 Key 被拒", "HTTP 400 · PRICE_INCOMPLETE", function(ctx){
+    return adminCall("POST", "/admin/api/keys", { tool_id:ctx.toolId, owner:"自动测试", level:"tst", balance:1000, valid_days:30 }).then(function(call){
+      return checkCall(call, { status:400, code:"PRICE_INCOMPLETE" }, function(c){
+        var gaps = c.data && c.data.gaps;
+        if (!Array.isArray(gaps) || !gaps.length) return ["错误响应应带 gaps 说明缺哪格价目"];
+        return [];
+      });
+    });
+  }, { need:function(ctx){ return needScene1(ctx); } });
+
+  /* 6. 设置价目 s1 × tst = 100 */
+  D("设置价目：s1 × tst = 100（次）", "HTTP 201 · ok", function(ctx){
+    return adminCall("POST", "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/prices", { scene:ctx.scene1, level_code:"tst", unit_price:100 }).then(function(call){
+      return checkCall(call, { status:201, code:"ok" }, function(c){
+        var p = c.data && c.data.price;
+        if (!p) return ["响应缺少 price"];
+        var issues = [];
+        if (p.unit_price !== 100) issues.push("unit_price 期望 100，实际 " + p.unit_price);
+        if (p.scene !== ctx.scene1) issues.push("price.scene 与场景不一致");
+        if (p.level_code !== "tst") issues.push("price.level_code 期望 tst，实际 " + p.level_code);
+        return issues;
+      });
+    });
+  }, { need:function(ctx){ return needScene1(ctx); } });
+
+  /* 7. 创建测试 Key（余额 1000） */
+  D("创建测试 Key（余额 1000，等级 tst，有效期 30 天）", "HTTP 201 · ok", function(ctx){
+    return adminCall("POST", "/admin/api/keys", { tool_id:ctx.toolId, owner:"自动测试", level:"tst", balance:1000, valid_days:30 }).then(function(call){
+      var r = checkCall(call, { status:201, code:"ok" }, function(c){
+        var k = c.data && c.data.key; var apiKey = c.data && c.data.api_key; var issues = [];
+        if (!/^bk_[0-9a-f]{48}$/.test(apiKey || "")) issues.push("api_key 不是 bk_ + 48 位 hex");
+        if (!k || !k.id) issues.push("响应缺少 key.id");
+        else {
+          if (k.balance !== 1000) issues.push("key.balance 期望 1000，实际 " + k.balance);
+          if (k.status !== "active") issues.push("key.status 期望 active，实际 " + k.status);
+          if (k.level !== "tst") issues.push("key.level 期望 tst，实际 " + k.level);
+          if (typeof k.expires_at !== "number" || k.expires_at <= Date.now()) issues.push("key.expires_at 不合法");
+        }
+        return issues;
+      });
+      var d = r.call && r.call.data;
+      if (r.pass && d && d.key && d.api_key) { ctx.keyId = d.key.id; ctx.apiKey = d.api_key; ctx.expiresAt = d.key.expires_at; }
+      return r;
+    });
+  }, { need:function(ctx){ return ctx.scene1 ? null : "前置步骤未成功：场景/价目未就绪"; } });
+
+  /* 7b. 无效 Key 真实校验（预检已被测试工具白名单放行） */
+  D("POST /api/charge 格式错的 X-Api-Key（预检已放行）", "HTTP 401 · INVALID_API_KEY", function(ctx){
+    return chargeCall({ tool_id:ctx.toolId, request_id:"req-badkey-fmt-" + stamp, scene:ctx.scene1 }, "bad-key").then(function(call){
+      return checkCall(call, { status:401, code:"INVALID_API_KEY" });
+    });
+  }, { need:ONLY_TOOL, phase:"probe" });
+
+  D("POST /api/charge 合法格式但不存在的 X-Api-Key（预检已放行）", "HTTP 401 · INVALID_API_KEY", function(ctx){
+    return chargeCall({ tool_id:ctx.toolId, request_id:"req-badkey-miss-" + stamp, scene:ctx.scene1 }, "bk_" + new Array(49).join("0")).then(function(call){
+      return checkCall(call, { status:401, code:"INVALID_API_KEY" });
+    });
+  }, { need:ONLY_TOOL, phase:"probe" });
+
+  /* 8. 正常扣费 */
+  D("正常扣费 POST /api/charge（首次调用绑定设备）", "HTTP 200 · ok（deducted=100 / remaining=900 / count）", function(ctx){
+    ctx.rid1 = "req-normal-" + stamp;
+    return chargeCall({ tool_id:ctx.toolId, request_id:ctx.rid1, scene:ctx.scene1 }, ctx.apiKey).then(function(call){
+      var r = checkCall(call, { status:200, code:"ok" }, function(c){
+        var d = c.data || {}; var issues = [];
+        if (d.deducted !== 100) issues.push("deducted 期望 100，实际 " + d.deducted);
+        if (d.remaining !== 900) issues.push("remaining 期望 900，实际 " + d.remaining);
+        if (d.billing_type !== "count") issues.push("billing_type 期望 count，实际 " + d.billing_type);
+        if (d.unit !== "次") issues.push("unit 期望「次」，实际 " + d.unit);
+        if (d.unit_price !== 100) issues.push("unit_price 期望 100，实际 " + d.unit_price);
+        if (d.scene !== ctx.scene1) issues.push("scene 期望 " + ctx.scene1 + "，实际 " + d.scene);
+        if (d.level !== "tst") issues.push("level 期望 tst，实际 " + d.level);
+        if (d.request_id !== ctx.rid1) issues.push("request_id 未原样返回");
+        if (d.tool_id !== ctx.toolId) issues.push("tool_id 未原样返回");
+        if (typeof d.device_token !== "string" || !/^[A-Za-z0-9_-]{8,128}$/.test(d.device_token)) issues.push("未返回合法 device_token");
+        if (typeof d.charged_at !== "number") issues.push("缺少 charged_at");
+        return issues;
+      });
+      if (r.pass) { ctx.deviceToken = r.call.data.device_token; ctx.chargedAt = r.call.data.charged_at; }
+      return r;
+    });
+  }, { need:needKey });
+
+  /* 9. 管理端余额核对 */
+  D("扣费后核对：管理端 Key 余额 900 且已绑定设备", "HTTP 200 · ok（balance=900）", function(ctx){
+    return adminCall("GET", "/admin/api/keys/" + encodeURIComponent(ctx.keyId)).then(function(call){
+      return checkCall(call, { status:200, code:"ok" }, function(c){
+        var k = c.data && c.data.key; var issues = [];
+        if (!k) return ["响应缺少 key"];
+        if (k.balance !== 900) issues.push("key.balance 期望 900，实际 " + k.balance);
+        if (ctx.deviceToken && k.device_token !== ctx.deviceToken) issues.push("管理端 device_token 与扣费返回不一致");
+        return issues;
+      });
+    });
+  }, { need:function(ctx){ return ctx.deviceToken ? null : "前置步骤未成功：正常扣费未通过或未拿到 device_token"; } });
+
+  /* 10. 幂等重放 */
+  D("同 request_id 幂等重放（不重复扣费，带 device_token）", "HTTP 200 · ok（deducted=100 / remaining=900）", function(ctx){
+    return chargeCall({ tool_id:ctx.toolId, request_id:ctx.rid1, scene:ctx.scene1, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+      return checkCall(call, { status:200, code:"ok" }, function(c){
+        var d = c.data || {}; var issues = [];
+        if (d.deducted !== 100) issues.push("deducted 期望 100，实际 " + d.deducted);
+        if (d.remaining !== 900) issues.push("remaining 期望 900，实际 " + d.remaining);
+        if (d.charged_at !== ctx.chargedAt) issues.push("charged_at 与首次不一致（应返回首次结果）");
+        if (d.request_id !== ctx.rid1 || d.tool_id !== ctx.toolId) issues.push("request_id / tool_id 与首次不一致");
+        if (d.device_token !== ctx.deviceToken) issues.push("重放响应的 device_token 与首次不一致");
+        return issues;
+      });
+    });
+  }, { need:function(ctx){ return ctx.deviceToken ? null : "前置步骤未成功：正常扣费未通过或未拿到 device_token"; } });
+
+  /* 11. 重放后余额 */
+  D("重放后核对：管理端 Key 余额仍为 900（未重复扣）", "HTTP 200 · ok（balance=900）", function(ctx){
+    return adminCall("GET", "/admin/api/keys/" + encodeURIComponent(ctx.keyId)).then(function(call){
+      return checkCall(call, { status:200, code:"ok" }, function(c){
+        var k = c.data && c.data.key;
+        if (!k) return ["响应缺少 key"];
+        if (k.balance !== 900) return ["key.balance 期望 900，实际 " + k.balance];
+        return [];
+      });
+    });
+  }, { need:function(ctx){ return ctx.deviceToken ? null : "前置步骤未成功：正常扣费未通过或未拿到 device_token"; } });
+
+  /* 12. 已绑定设备但缺 device_token */
+  D("已绑定设备但请求不带 device_token", "HTTP 403 · DEVICE_REQUIRED", function(ctx){
+    return chargeCall({ tool_id:ctx.toolId, request_id:"req-dev-missing-" + stamp, scene:ctx.scene1 }, ctx.apiKey).then(function(call){
+      return checkCall(call, { status:403, code:"DEVICE_REQUIRED" });
+    });
+  }, { need:function(ctx){ return ctx.deviceToken ? null : "前置步骤未成功：Key 尚未成功绑定设备"; } });
+
+  /* 13. device_token 不匹配 */
+  D("device_token 与已绑定设备不一致", "HTTP 403 · DEVICE_MISMATCH", function(ctx){
+    return chargeCall({ tool_id:ctx.toolId, request_id:"req-dev-mismatch-" + stamp, scene:ctx.scene1, device_token:"dev_wrong_token_00001" }, ctx.apiKey).then(function(call){
+      return checkCall(call, { status:403, code:"DEVICE_MISMATCH" });
+    });
+  }, { need:function(ctx){ return ctx.deviceToken ? null : "前置步骤未成功：Key 尚未成功绑定设备"; } });
+
+  /* 14. 带正确 device_token 再次扣费 */
+  D("带正确 device_token 再次扣费（remaining=800）", "HTTP 200 · ok（deducted=100 / remaining=800）", function(ctx){
+    ctx.ridOk = "req-dev-ok-" + stamp;
+    return chargeCall({ tool_id:ctx.toolId, request_id:ctx.ridOk, scene:ctx.scene1, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+      return checkCall(call, { status:200, code:"ok" }, function(c){
+        var d = c.data || {}; var issues = [];
+        if (d.deducted !== 100) issues.push("deducted 期望 100，实际 " + d.deducted);
+        if (d.remaining !== 800) issues.push("remaining 期望 800，实际 " + d.remaining);
+        if (d.device_token !== null && d.device_token !== undefined) issues.push("非首次扣费的 device_token 应为 null（worker 只在首次绑定设备时返回），实际 " + JSON.stringify(d.device_token));
+        return issues;
+      });
+    });
+  }, { need:function(ctx){ return ctx.deviceToken ? null : "前置步骤未成功：Key 尚未成功绑定设备"; } });
+
+  /* 15. 场景不存在 */
+  D("场景不存在（合法格式 sc_xxxxxxxx）", "HTTP 400 · SCENE_NOT_FOUND", function(ctx){
+    var missing = ctx.scene1 === "sc_00000000" ? "sc_00000001" : "sc_00000000";
+    return chargeCall({ tool_id:ctx.toolId, request_id:"req-scene-missing-" + stamp, scene:missing, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+      return checkCall(call, { status:400, code:"SCENE_NOT_FOUND" });
+    });
+  }, { need:needKey });
+
+  /* 16. 场景已停用 → SCENE_DISABLED（测后恢复） */
+  D("场景已停用 → 扣费被拒（测后恢复启用）", "HTTP 403 · SCENE_DISABLED", function(ctx){
+    var base = "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/scenes/" + encodeURIComponent(ctx.scene1);
+    return adminCall("PATCH", base, { enabled:false }).then(function(p){
+      if (!p.ok || p.status !== 200) return prepFail(p, "停用场景");
+      return chargeCall({ tool_id:ctx.toolId, request_id:"req-scene-disabled-" + stamp, scene:ctx.scene1, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+        var r = checkCall(call, { status:403, code:"SCENE_DISABLED" });
+        return adminCall("PATCH", base, { enabled:true }).then(function(rs){
+          var back = !rs.err && rs.status === 200 && rs.data && rs.data.scene && (rs.data.scene.enabled === true || rs.data.scene.enabled === 1);
+          return restoreNote(r, back, "场景启用");
+        });
+      });
+    });
+  }, { need:function(ctx){ return needScene1(ctx); } });
+
+  /* 17. 等级已停用 → LEVEL_DISABLED（测后恢复） */
+  D("等级已停用 → 扣费被拒（测后恢复启用）", "HTTP 403 · LEVEL_DISABLED", function(ctx){
+    var base = "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/levels/tst";
+    return adminCall("PATCH", base, { enabled:false }).then(function(p){
+      if (!p.ok || p.status !== 200) return prepFail(p, "停用等级 tst");
+      return chargeCall({ tool_id:ctx.toolId, request_id:"req-level-disabled-" + stamp, scene:ctx.scene1, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+        var r = checkCall(call, { status:403, code:"LEVEL_DISABLED" });
+        return adminCall("PATCH", base, { enabled:true }).then(function(rs){
+          var back = !rs.err && rs.status === 200 && rs.data && rs.data.level && (rs.data.level.enabled === true || rs.data.level.enabled === 1);
+          return restoreNote(r, back, "等级启用");
+        });
+      });
+    });
+  }, { need:function(ctx){ return ctx.deviceToken ? null : "前置步骤未成功：Key/设备未就绪"; } });
+
+  /* 17b. 创建余额为 0 的 Key（须在未定价场景 s2 之前：建 Key 门槛要求所有启用场景 × 等级都有价） */
+  D("创建余额为 0 的第二个 Key（测余额不足）", "HTTP 201 · ok", function(ctx){
+    return adminCall("POST", "/admin/api/keys", { tool_id:ctx.toolId, owner:"自动测试-余额不足", level:"tst", balance:0, valid_days:1 }).then(function(call){
+      var r = checkCall(call, { status:201, code:"ok" }, function(c){
+        var k = c.data && c.data.key;
+        if (!k || k.balance !== 0) return ["新 Key 余额应为 0"];
+        if (!/^bk_[0-9a-f]{48}$/.test((c.data && c.data.api_key) || "")) return ["api_key 格式不对"];
+        return [];
+      });
+      var d = r.call && r.call.data;
+      if (r.pass && d && d.key && d.api_key) { ctx.key2Id = d.key.id; ctx.apiKey2 = d.api_key; }
+      return r;
+    });
+  }, { need:function(ctx){ return ctx.scene1 ? null : "前置步骤未成功：场景 s1/价目未就绪"; } });
+
+
+  /* 18. 创建未定价场景 s2 */
+  D("创建第二个场景 s2（不设价）", "HTTP 201 · ok", function(ctx){
+    return adminCall("POST", "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/scenes", { name:"未定价场景", sort:1, enabled:true }).then(function(call){
+      var r = checkCall(call, { status:201, code:"ok" }, function(c){
+        var s = c.data && c.data.scene;
+        if (!s || !/^sc_[0-9a-f]{8}$/.test(s.scene || "")) return ["响应里没有合法 scene 代码"];
+        if (s.scene === ctx.scene1) return ["s2 与 s1 相同，异常"];
+        return [];
+      });
+      var s = r.call && r.call.data ? r.call.data.scene : null;
+      if (s && s.scene) ctx.scene2 = s.scene;
+      return r;
+    });
+  }, { need:needScene1 });
+
+  /* 19. 未定价场景 → PRICE_MISSING */
+  D("场景未定价（s2 × tst 无价目）", "HTTP 409 · PRICE_MISSING", function(ctx){
+    return chargeCall({ tool_id:ctx.toolId, request_id:"req-price-missing-" + stamp, scene:ctx.scene2, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+      return checkCall(call, { status:409, code:"PRICE_MISSING" });
+    });
+  }, { need:function(ctx){ return (ctx.deviceToken && ctx.scene2) ? null : "前置步骤未成功：s2 或设备未就绪"; } });
+
+  /* 20. tool_id 与 Key 不匹配 → TOOL_MISMATCH */
+  D("tool_id 与 Key 绑定的工具不一致", "HTTP 403 · TOOL_MISMATCH", function(ctx){
+    return chargeCall({ tool_id:"tool_other_0001", request_id:"req-tool-mismatch-" + stamp, scene:ctx.scene1, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+      return checkCall(call, { status:403, code:"TOOL_MISMATCH" });
+    });
+  }, { need:needKey });
+
+  /* 21. Key 已停用 → KEY_DISABLED（测后恢复） */
+  D("Key 已停用 → 扣费被拒（测后恢复启用）", "HTTP 403 · KEY_DISABLED", function(ctx){
+    var base = "/admin/api/keys/" + encodeURIComponent(ctx.keyId);
+    return adminCall("PATCH", base, { status:"disabled" }).then(function(p){
+      if (!p.ok || p.status !== 200) return prepFail(p, "停用测试 Key");
+      return chargeCall({ tool_id:ctx.toolId, request_id:"req-key-disabled-" + stamp, scene:ctx.scene1, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+        var r = checkCall(call, { status:403, code:"KEY_DISABLED" });
+        return adminCall("PATCH", base, { status:"active" }).then(function(rs){
+          var back = !rs.err && rs.status === 200 && rs.data && rs.data.key && rs.data.key.status === "active";
+          return restoreNote(r, back, "Key 启用");
+        });
+      });
+    });
+  }, { need:needKey });
+
+  /* 22. Key 已过期 → KEY_EXPIRED（测后恢复原过期时间） */
+  D("Key 已过期 → 扣费被拒（测后恢复原有效期）", "HTTP 403 · KEY_EXPIRED", function(ctx){
+    var base = "/admin/api/keys/" + encodeURIComponent(ctx.keyId);
+    return adminCall("PATCH", base, { expires_at: Date.now() - 60000 }).then(function(p){
+      if (!p.ok || p.status !== 200) return prepFail(p, "把测试 Key 改成已过期");
+      return chargeCall({ tool_id:ctx.toolId, request_id:"req-key-expired-" + stamp, scene:ctx.scene1, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+        var r = checkCall(call, { status:403, code:"KEY_EXPIRED" });
+        return adminCall("PATCH", base, { expires_at: ctx.expiresAt }).then(function(rs){
+          var back = !rs.err && rs.status === 200 && rs.data && rs.data.key && rs.data.key.expires_at === ctx.expiresAt;
+          return restoreNote(r, back, "原有效期");
+        });
+      });
+    });
+  }, { need:function(ctx){ return ctx.expiresAt ? null : "前置步骤未成功：没拿到 Key 原有效期"; } });
+
+  /* 23. 工具已停用 → TOOL_DISABLED（测后恢复） */
+  D("工具已停用 → 扣费被拒（测后恢复启用）", "HTTP 403 · TOOL_DISABLED", function(ctx){
+    var base = "/admin/api/tools/" + encodeURIComponent(ctx.toolId);
+    return adminCall("PATCH", base, { status:"disabled" }).then(function(p){
+      if (!p.ok || p.status !== 200) return prepFail(p, "停用测试工具");
+      return chargeCall({ tool_id:ctx.toolId, request_id:"req-tool-disabled-" + stamp, scene:ctx.scene1, device_token:ctx.deviceToken }, ctx.apiKey).then(function(call){
+        var r = checkCall(call, { status:403, code:"TOOL_DISABLED" }, function(c){
+          if (c.data && c.data.tool_status && c.data.tool_status !== "disabled") return ["错误体 tool_status 期望 disabled，实际 " + c.data.tool_status];
+          return [];
+        });
+        return adminCall("PATCH", base, { status:"active" }).then(function(rs){
+          var t = rs.data ? toolOf(rs.data) : null;
+          var back = !rs.err && rs.status === 200 && t && t.status === "active";
+          return restoreNote(r, back, "工具启用");
+        });
+      });
+    });
+  }, { need:function(ctx){ return ctx.deviceToken ? null : "前置步骤未成功：Key/设备未就绪"; } });
+
+  /* 25. 余额不足 → INSUFFICIENT_BALANCE */
+  D("余额不足 → 扣费被拒（402）", "HTTP 402 · INSUFFICIENT_BALANCE", function(ctx){
+    return chargeCall({ tool_id:ctx.toolId, request_id:"req-insufficient-" + stamp, scene:ctx.scene1 }, ctx.apiKey2).then(function(call){
+      return checkCall(call, { status:402, code:"INSUFFICIENT_BALANCE" }, function(c){
+        var d = c.data || {}; var issues = [];
+        if (d.balance !== 0) issues.push("balance 期望 0，实际 " + d.balance);
+        if (d.required !== 100) issues.push("required 期望 100，实际 " + d.required);
+        if (d.billing_type !== "count") issues.push("billing_type 期望 count，实际 " + d.billing_type);
+        if (d.unit !== "次") issues.push("unit 期望「次」，实际 " + d.unit);
+        return issues;
+      });
+    });
+  }, { need:function(ctx){ return ctx.apiKey2 ? null : "前置步骤未成功：余额为 0 的 Key 未创建"; } });
+
+  /* 26. 调用日志可查 */
+  D("调用日志：按工具筛选能看到 2 条扣费记录", "HTTP 200 · ok（含 rid1 / ridOk）", function(ctx){
+    return adminCall("GET", "/admin/api/logs?tool_id=" + encodeURIComponent(ctx.toolId) + "&limit=50").then(function(call){
+      return checkCall(call, { status:200, code:"ok" }, function(c){
+        var logs = (c.data && c.data.logs) || []; var issues = [];
+        var l1 = null, l2 = null;
+        logs.forEach(function(l){ if (l.request_id === ctx.rid1) l1 = l; if (l.request_id === ctx.ridOk) l2 = l; });
+        if (!l1) issues.push("日志里找不到首次扣费的 request_id（" + ctx.rid1 + "）");
+        if (!l2) issues.push("日志里找不到第二次扣费的 request_id（" + ctx.ridOk + "）");
+        if (l1) {
+          if (l1.amount !== 100) issues.push("rid1 日志 amount 期望 100，实际 " + l1.amount);
+          if (l1.balance_after !== 900) issues.push("rid1 日志 balance_after 期望 900，实际 " + l1.balance_after);
+          if (l1.scene !== ctx.scene1) issues.push("rid1 日志 scene 不一致");
+          if (l1.level_code !== "tst") issues.push("rid1 日志 level_code 期望 tst，实际 " + l1.level_code);
+        }
+        if (l2 && l2.balance_after !== 800) issues.push("rid2 日志 balance_after 期望 800，实际 " + l2.balance_after);
+        if (c.data && c.data.total !== 2) issues.push("total 期望 2（幂等重放不产生新日志、失败请求不记日志），实际 " + c.data.total);
+        return issues;
+      });
+    });
+  }, { need:function(ctx){ return (ctx.deviceToken && ctx.ridOk) ? null : "前置步骤未成功：扣费记录不完整"; } });
+
+  /* 27. 统计可见 */
+  D("统计可见：按工具统计 calls=2、count 合计 200", "HTTP 200 · ok（calls=2 / count=200）", function(ctx){
+    return adminCall("GET", "/admin/api/stats?tool_id=" + encodeURIComponent(ctx.toolId)).then(function(call){
+      return checkCall(call, { status:200, code:"ok" }, function(c){
+        var d = c.data || {}; var totals = d.totals || {}; var issues = [];
+        if (totals.calls !== 2) issues.push("totals.calls 期望 2，实际 " + totals.calls);
+        var arr = Array.isArray(totals.by_type) ? totals.by_type : [];
+        var cRow = null;
+        arr.forEach(function(x){ if (x.billing_type === "count") cRow = x; });
+        if (!cRow) issues.push("totals.by_type 里没有 count 项");
+        else {
+          if (cRow.value !== 200) issues.push("count.value 期望 200，实际 " + cRow.value);
+          if (cRow.unit !== "次") issues.push("count.unit 期望「次」，实际 " + cRow.unit);
+        }
+        if (!Array.isArray(d.tools) || !d.tools.some(function(t){ return t.tool_id === ctx.toolId && t.calls === 2; })) issues.push("tools 列表里没有该测试工具（calls=2）");
+        return issues;
+      });
+    });
+  }, { need:function(ctx){ return (ctx.deviceToken && ctx.ridOk) ? null : "前置步骤未成功：扣费记录不完整"; } });
+
+  /* 28. 生成工具专属密钥 */
+  D("生成接入方专属密钥 tool_token", "HTTP 201 · ok（tk_ 开头）", function(ctx){
+    return adminCall("POST", "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/token").then(function(call){
+      var r = checkCall(call, { status:201, code:"ok" }, function(c){
+        var tk = c.data && c.data.tool_token;
+        if (!/^tk_[0-9a-f]{48}$/.test(tk || "")) return ["tool_token 不是 tk_ + 48 位 hex"];
+        return [];
+      });
+      var tk = r.call && r.call.data ? r.call.data.tool_token : null;
+      if (r.pass && tk) ctx.toolToken = tk;
+      return r;
+    });
+  }, { need:ONLY_TOOL });
+
+  /* 29. /tool/api/config 只读 */
+  D("接入方 /tool/api/config 只读：能看到等级/场景/价目", "HTTP 200 · ok（含 tst / 2 场景 / 价目 100）", function(ctx){
+    return request({ method:"GET", path:"/tool/api/config", headers:{ "X-Tool-Token": ctx.toolToken } }).then(function(call){
+      return checkCall(call, { status:200, code:"ok" }, function(c){
+        var d = c.data || {}; var t = toolOf(d) || d.tool; var issues = [];
+        if (!t || t.id !== ctx.toolId) issues.push("tool.id 不是测试工具");
+        var levels = d.levels || [];
+        if (!levels.some(function(l){ return l.code === "tst" && (l.enabled === true || l.enabled === 1); })) issues.push("levels 里没有已启用的 tst 等级");
+        var scenes = d.scenes || [];
+        if (scenes.length !== 2) issues.push("scenes 期望 2 个，实际 " + scenes.length);
+        if (!scenes.some(function(s){ return s.scene === ctx.scene1; }) || !scenes.some(function(s){ return s.scene === ctx.scene2; })) issues.push("scenes 缺少 s1/s2");
+        var prices = d.prices || [];
+        if (!prices.some(function(p){ return p.scene === ctx.scene1 && p.level_code === "tst" && p.unit_price === 100; })) issues.push("prices 里没有 s1 × tst = 100");
+        return issues;
+      });
+    });
+  }, { need:function(ctx){ return ctx.toolToken ? null : "前置步骤未成功：tool_token 未生成"; } });
+
+  /* 30. /tool/api/config 不带 Token */
+  D("GET /tool/api/config 不带 Token", "HTTP 401 · TOOL_TOKEN_REQUIRED", function(ctx){
+    return request({ method:"GET", path:"/tool/api/config" }).then(function(call){
+      return checkCall(call, { status:401, code:"TOOL_TOKEN_REQUIRED" });
+    });
+  }, { need:ONLY_TOOL, phase:"probe" });
+
+  /* 31. /tool/api/config 错误 Token */
+  D("GET /tool/api/config 带不存在/错误的 Token", "HTTP 401 · TOOL_TOKEN_INVALID", function(ctx){
+    return request({ method:"GET", path:"/tool/api/config", headers:{ "X-Tool-Token":"tk_" + new Array(49).join("0") } }).then(function(call){
+      return checkCall(call, { status:401, code:"TOOL_TOKEN_INVALID" });
+    });
+  }, { need:ONLY_TOOL, phase:"probe" });
+
+  /* 32. 停用接入方密钥 → TOOL_TOKEN_DISABLED（测后恢复） */
+  D("接入方密钥已停用 → /tool/api/config 被拒（测后恢复）", "HTTP 403 · TOOL_TOKEN_DISABLED", function(ctx){
+    var base = "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/token";
+    return adminCall("PATCH", base, { status:"disabled" }).then(function(p){
+      if (!p.ok || p.status !== 200) return prepFail(p, "停用 tool_token");
+      return request({ method:"GET", path:"/tool/api/config", headers:{ "X-Tool-Token": ctx.toolToken } }).then(function(call){
+        var r = checkCall(call, { status:403, code:"TOOL_TOKEN_DISABLED" });
+        return adminCall("PATCH", base, { status:"enabled" }).then(function(rs){
+          var t = rs.data ? toolOf(rs.data) : null;
+          var back = !rs.err && rs.status === 200 && t && t.tool_token_status === "enabled";
+          return restoreNote(r, back, "接入方密钥启用");
+        });
+      });
+    });
+  }, { need:function(ctx){ return ctx.toolToken ? null : "前置步骤未成功：tool_token 未生成"; } });
+
+  /* 33. /tool/api/config 非 GET → 405 */
+  D("POST /tool/api/config（只读接口不接受写方法）", "HTTP 405 · METHOD_NOT_ALLOWED", function(ctx){
+    return request({ method:"POST", path:"/tool/api/config", headers:{ "X-Tool-Token": ctx.toolToken } }).then(function(call){
+      return checkCall(call, { status:405, code:"METHOD_NOT_ALLOWED" });
+    });
+  }, { need:function(ctx){ return ctx.toolToken ? null : "前置步骤未成功：tool_token 未生成"; }, phase:"probe" });
+
+  /* 跳过：无法在线上安全验证的分支 */
+  D("并发同 request_id 在途冲突（409 REQUEST_IN_PROGRESS）", "—（跳过）", null, { phase:"skip", skip:"跳过：需要两个请求真正同时在途（Worker 处理窗口极短，单线程顺序请求无法稳定复现，且要制造真实扣费请求）。查看实现：该分支返回 409 REQUEST_IN_PROGRESS / 409 REQUEST_IN_PROGRESS_RETRY 并带 Retry-After: 1，接入方按重试处理即可。" });
+  D("设备指纹并发绑定冲突（409 DEVICE_BIND_CONFLICT）", "—（跳过）", null, { phase:"skip", skip:"跳过：仅在管理后台「解除绑定/重绑」与接入方「首次调用绑定设备」恰好同时发生、且两次指纹不一致时触发，无法在不并发改后台状态的前提下验证。" });
+  D("同 request_id 换参数/换场景重放（409 REQUEST_ID_CONFLICT）", "—（跳过）", null, { phase:"skip", skip:"跳过：当前 Worker v4 的幂等重放直接返回首次扣费结果（buildResponseFromLog 回放原记录），不比对本次参数；该错误码只在内部状态异常时才会出现，正常接口路径无法构造。" });
+  D("扣费落库异常（500 CHARGE_STATE_ERROR / INTERNAL_ERROR）", "—（跳过）", null, { phase:"skip", skip:"跳过：需要注入数据库故障或人为制造半写状态，会破坏线上测试数据，不适合在真实环境验证。" });
+
+  /* ---------------- 清理 ---------------- */
+  if (!disableOnly) {
+    D("清理 1/8：硬删主测试 Key（连带其日志/请求记录）", "HTTP 200 · ok（purged.key=1，logs≥2）", function(ctx){
+      return adminCall("POST", "/admin/api/keys/" + encodeURIComponent(ctx.keyId) + "/purge").then(function(call){
+        return checkCall(call, { status:200, code:"ok" }, function(c){
+          var p = c.data && c.data.purged; var issues = [];
+          if (!p) return ["响应缺少 purged"];
+          if (p.key !== 1) issues.push("purged.key 期望 1，实际 " + p.key);
+          if (!(p.logs >= 2)) issues.push("purged.logs 期望 ≥2，实际 " + p.logs);
+          return issues;
+        });
+      });
+    }, { phase:"cleanup", need:function(ctx){ return ctx.keyId ? null : "没有主测试 Key（未创建或已跳过）"; } });
+
+    D("清理 2/8：硬删余额为 0 的第二个 Key", "HTTP 200 · ok（purged.key=1）", function(ctx){
+      return adminCall("POST", "/admin/api/keys/" + encodeURIComponent(ctx.key2Id) + "/purge").then(function(call){
+        return checkCall(call, { status:200, code:"ok" }, function(c){
+          var p = c.data && c.data.purged;
+          if (!p) return ["响应缺少 purged"];
+          if (p.key !== 1) return ["purged.key 期望 1，实际 " + p.key];
+          return [];
+        });
+      });
+    }, { phase:"cleanup", need:function(ctx){ return ctx.key2Id ? null : "没有第二个 Key（未创建或已跳过）"; } });
+
+    D("清理 3/8：删除测试价目（s1 × tst）", "HTTP 200 · ok（deleted=true）", function(ctx){
+      return adminCall("DELETE", "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/prices/" + encodeURIComponent(ctx.scene1) + "/tst").then(function(call){
+        return checkCall(call, { status:200, code:"ok" }, function(c){
+          if (!c.data || c.data.deleted !== true) return ["deleted 应为 true"];
+          return [];
+        });
+      });
+    }, { phase:"cleanup", need:function(ctx){ return ctx.scene1 ? null : "没有测试场景 s1（未创建或已跳过）"; } });
+
+    D("清理 4/8：停用并删除场景 s1", "HTTP 200 · ok（deleted=true）", function(ctx){
+      var base = "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/scenes/" + encodeURIComponent(ctx.scene1);
+      return adminCall("PATCH", base, { enabled:false }).then(function(p){
+        if (!p.ok || p.status !== 200) return prepFail(p, "停用场景 s1（删除前必须先停用）");
+        return adminCall("DELETE", base).then(function(call){
+          return checkCall(call, { status:200, code:"ok" }, function(c){
+            if (!c.data || c.data.deleted !== true) return ["deleted 应为 true"];
+            return [];
+          });
+        });
+      });
+    }, { phase:"cleanup", need:function(ctx){ return ctx.scene1 ? null : "没有测试场景 s1（未创建或已跳过）"; } });
+
+    D("清理 5/8：停用并删除场景 s2（未定价场景）", "HTTP 200 · ok（deleted=true）", function(ctx){
+      var base = "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/scenes/" + encodeURIComponent(ctx.scene2);
+      return adminCall("PATCH", base, { enabled:false }).then(function(p){
+        if (!p.ok || p.status !== 200) return prepFail(p, "停用场景 s2（删除前必须先停用）");
+        return adminCall("DELETE", base).then(function(call){
+          return checkCall(call, { status:200, code:"ok" }, function(c){
+            if (!c.data || c.data.deleted !== true) return ["deleted 应为 true"];
+            return [];
+          });
+        });
+      });
+    }, { phase:"cleanup", need:function(ctx){ return ctx.scene2 ? null : "没有测试场景 s2（未创建或已跳过）"; } });
+
+    D("清理 6/8：删除测试等级 tst", "HTTP 200 · ok（deleted=true）", function(ctx){
+      return adminCall("DELETE", "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/levels/tst").then(function(call){
+        return checkCall(call, { status:200, code:"ok" }, function(c){
+          var issues = [];
+          if (!c.data || c.data.deleted !== true) issues.push("deleted 应为 true");
+          if (c.data && c.data.code !== "tst") issues.push("code 期望 tst，实际 " + c.data.code);
+          return issues;
+        });
+      });
+    }, { phase:"cleanup", need:ONLY_TOOL });
+
+    D("清理 7/8：硬删测试工具（要求无 Key/无场景/无价目）", "HTTP 200 · ok（purged.tool=1）", function(ctx){
+      return adminCall("POST", "/admin/api/tools/" + encodeURIComponent(ctx.toolId) + "/purge").then(function(call){
+        var r = checkCall(call, { status:200, code:"ok" }, function(c){
+          var p = c.data && c.data.purged;
+          if (!p) return ["响应缺少 purged"];
+          if (p.tool !== 1) return ["purged.tool 期望 1，实际 " + p.tool];
+          return [];
+        });
+        if (r.pass) ctx.toolPurged = true;
+        return r;
+      });
+    }, { phase:"cleanup", need:ONLY_TOOL });
+
+    D("清理 8/8：确认测试工具已不存在", "HTTP 404 · TOOL_NOT_FOUND", function(ctx){
+      return adminCall("GET", "/admin/api/tools/" + encodeURIComponent(ctx.toolId)).then(function(call){
+        return checkCall(call, { status:404, code:"TOOL_NOT_FOUND" });
+      });
+    }, { phase:"cleanup", need:function(ctx){ return ctx.toolPurged ? null : "硬删工具未成功，无法确认删除（请看上一条失败原因）"; } });
+  } else {
+    D("清理（保留模式）：停用测试工具", "HTTP 200 · ok（status=disabled）", function(ctx){
+      return adminCall("PATCH", "/admin/api/tools/" + encodeURIComponent(ctx.toolId), { status:"disabled" }).then(function(call){
+        var r = checkCall(call, { status:200, code:"ok" }, function(c){
+          var t = toolOf(c.data);
+          if (!t || t.status !== "disabled") return ["工具 status 期望 disabled，实际 " + (t && t.status)];
+          return [];
+        });
+        if (r.pass) ctx.toolDisabled = true;
+        return r;
+      });
+    }, { phase:"cleanup", need:ONLY_TOOL });
+
+    D("清理（保留模式）：确认工具已停用且测试数据保留", "HTTP 200 · ok（disabled / 2 场景 / 1 价目 / 等级 tst）", function(ctx){
+      return adminCall("GET", "/admin/api/tools/" + encodeURIComponent(ctx.toolId)).then(function(call){
+        return checkCall(call, { status:200, code:"ok" }, function(c){
+          var d = c.data || {}; var t = toolOf(d); var issues = [];
+          if (!t) return ["响应缺少 tool"];
+          if (t.status !== "disabled") issues.push("工具 status 期望 disabled，实际 " + t.status);
+          if ((d.levels || []).every(function(l){ return l.code !== "tst"; })) issues.push("测试等级 tst 应保留");
+          if ((d.scenes || []).length !== 2) issues.push("测试场景应保留 2 个，实际 " + (d.scenes || []).length);
+          if ((d.prices || []).length !== 1) issues.push("测试价目应保留 1 条，实际 " + (d.prices || []).length);
+          return issues;
+        });
+      });
+    }, { phase:"cleanup", need:function(ctx){ return ctx.toolDisabled ? null : "测试工具未成功停用"; } });
+
+    D("清理（保留模式）：测试数据留在线上的说明", "—（按选择保留）", null, { phase:"cleanup", skip:"已选择「只停用测试工具（保留数据）」：测试工具（名称以「自动测试-」开头）、2 个 Key（含日志/请求记录）、2 个场景、1 条价目、测试等级 tst 都会保留在线上。工具已停用，不会再产生扣费；之后可在管理后台按「删 Key → 删价目 → 停用并删场景 → 删等级 → 删工具」的顺序手动清干净，或再跑一次选「硬删清理」。" });
+  }
+
+  return defs;
+}
+
+function makeFallbackDef(ctx){
+  return {
+    name: "清理兜底：停用测试工具（硬删未完成，数据保留）",
+    expect: "HTTP 200 · ok（status=disabled）",
+    phase: "cleanup",
+    run: function(){
+      var tid = ctx.toolId;
+      return adminCall("PATCH", "/admin/api/tools/" + encodeURIComponent(tid), { status:"disabled" }).then(function(call){
+        var r = checkCall(call, { status:200, code:"ok" }, function(c){
+          var t = toolOf(c.data);
+          if (!t || t.status !== "disabled") return ["工具 status 期望 disabled，实际 " + (t && t.status)];
+          return [];
+        });
+        var note = "硬删清理没有全部成功：测试数据仍保留在线上，测试工具 " + tid + " 已停用（不会再被调用扣费）。可稍后在管理后台手动清理。";
+        if (r.pass) { r.actual += " · 已停用（数据保留）"; r.note = note; }
+        else { r.issues = (r.issues || []).concat([note]); }
+        return r;
+      });
+    }
+  };
+}
+
+/* ---------------- 界面渲染 ---------------- */
+var listEl = $("list");
+var BADGE = { pending:"待执行", run:"测试中", pass:"通过", fail:"失败", skip:"跳过" };
+
+function detailHtml(c){
+  var parts = [];
+  if (c.status === "skip") {
+    parts.push('<div class="skipnote">' + esc(c.skipReason || "已跳过") + "</div>");
+    if (c.meta) parts.push('<div class="metaline">' + esc(c.meta) + "</div>");
+    return parts.join("");
+  }
+  if (c.issues && c.issues.length) {
+    parts.push('<div><span class="lbl">问题</span><ul>' + c.issues.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>");
+  }
+  if (c.note) parts.push('<div class="hintbox">' + esc(c.note) + "</div>");
+  if (c.hint) parts.push('<div class="hintbox">' + esc(c.hint) + "</div>");
+  if (c.meta) parts.push('<div class="metaline">' + esc(c.meta) + "</div>");
+  if (c.responseText !== undefined && c.responseText !== null && c.responseText !== "") {
+    parts.push('<div><span class="lbl">响应体</span><pre>' + esc(prettyBody(c.responseText)) + "</pre></div>");
+  }
+  return parts.join("") || '<div class="metaline">（无更多信息）</div>';
+}
+function renderRow(c){
+  var showDetail = (c.status === "pass" || c.status === "fail" || c.status === "skip") ? !!c.open : false;
+  var hidden = (state.filter === "fail" && c.status !== "fail");
+  c.el.className = "case " + c.status + (showDetail ? " open" : "") + (hidden ? " hidden-by-filter" : "");
+  c.el.innerHTML =
+    '<div class="c-idx">' + pad2(c.idx) + "</div>" +
+    '<div class="c-name"><span class="badge ' + c.status + '">' + BADGE[c.status] + '</span><span class="c-title">' + esc(c.name) + "</span></div>" +
+    '<div class="c-exp"><span class="k">期望</span><span class="v">' + esc(c.expectLabel) + "</span></div>" +
+    '<div class="c-act"><span class="k">实际</span><span class="v">' + esc(c.actual) + "</span></div>" +
+    '<button class="c-more" type="button" aria-label="展开详情">' + (showDetail ? "收起" : "详情") + "</button>" +
+    (showDetail ? '<div class="c-detail">' + detailHtml(c) + "</div>" : "");
+}
+function calc(){
+  var total = state.cases.length, pass = 0, fail = 0, skip = 0;
+  state.cases.forEach(function(c){ if (c.status === "pass") pass++; else if (c.status === "fail") fail++; else if (c.status === "skip") skip++; });
+  return { total:total, pass:pass, fail:fail, skip:skip, done:pass + fail + skip };
+}
+function updateCounts(){
+  var s = calc();
+  $("cTotal").textContent = s.total;
+  $("cPass").textContent = s.pass;
+  $("cFail").textContent = s.fail;
+  $("cSkip").textContent = s.skip;
+  $("bar").style.width = (s.total ? Math.round(s.done / s.total * 100) : 0) + "%";
+  var n = state.running ? Math.min(s.done + 1, s.total) : s.done;
+  $("progText").textContent = "第 " + n + " / 共 " + s.total + (state.running && state.currentName ? " · 正在测试：" + state.currentName : "");
+  $("filterNote").textContent = state.filter === "fail" ? ("只显示失败用例（共 " + s.fail + " 条）") : "";
+  updateFooter();
+}
+function applyFilter(){
+  state.cases.forEach(function(c){
+    var showDetail = (c.status === "pass" || c.status === "fail" || c.status === "skip") ? !!c.open : false;
+    var hidden = (state.filter === "fail" && c.status !== "fail");
+    c.el.className = "case " + c.status + (showDetail ? " open" : "") + (hidden ? " hidden-by-filter" : "");
+  });
+  updateCounts();
+}
+function setPill(kind, text){
+  var el = $("statePill");
+  el.className = "pill" + (kind ? " " + kind : "");
+  el.textContent = text;
+}
+function updateFooter(){
+  var t = "—";
+  if (state.startedAt && state.finishedAt) t = fmtTime(state.startedAt) + " ~ " + fmtTime(state.finishedAt);
+  else if (state.startedAt && state.running) t = fmtTime(state.startedAt) + " 开始（进行中）";
+  else if (state.startedAt) t = fmtTime(state.startedAt);
+  $("footTime").textContent = t + (state.startedAt ? "（本机时间）" : "");
+  var s = calc();
+  $("footStats").textContent = s.total ? ("共 " + s.total + " 项：通过 " + s.pass + " / 失败 " + s.fail + " / 跳过 " + s.skip + (state.lastRunMode ? " · 档位：" + (state.lastRunMode === "full" ? "完整测试" : "只读体检") : "") + (state.lastBase ? " · 接口：" + state.lastBase : "")) : "—";
+}
+function showBanner(text, kind){
+  var el = $("banner");
+  if (!text) { el.className = ""; el.style.display = "none"; el.textContent = ""; return; }
+  el.className = kind || "info";
+  el.style.display = "block";
+  el.textContent = text;
+}
+function hideBanner(){ showBanner(""); }
+
+/* ---------------- 执行引擎 ---------------- */
+function buildRows(defs){
+  state.cases = [];
+  listEl.innerHTML = "";
+  defs.forEach(function(d, i){
+    var c = { idx:i + 1, def:d, name:d.name, expectLabel:d.expect || "—", status:"pending", actual:"待执行", issues:[], hint:"", note:"", responseText:"", meta:"", skipReason:"", open:false };
+    if (d.skip) { c.status = "skip"; c.actual = "跳过"; c.skipReason = d.skip; }
+    var el = document.createElement("div");
+    el.className = "case pending";
+    el.setAttribute("data-idx", String(i + 1));
+    c.el = el;
+    state.cases.push(c);
+  });
+  state.cases.forEach(function(c){ renderRow(c); listEl.appendChild(c.el); });
+  updateCounts();
+}
+function finishCase(c, res){
+  if (res && res.skip) {
+    c.status = "skip"; c.actual = "跳过"; c.skipReason = res.reason || "已跳过";
+    c.issues = []; c.hint = ""; c.responseText = ""; c.meta = ""; c.note = ""; c.open = false;
+  } else {
+    res = res || {};
+    c.status = res.pass ? "pass" : "fail";
+    c.actual = res.actual || (res.pass ? "通过" : "失败");
+    if (res.expectLabel) c.expectLabel = res.expectLabel;
+    c.issues = res.issues || [];
+    c.hint = res.hint || "";
+    c.note = res.note || "";
+    c.responseText = res.responseText || "";
+    c.meta = res.meta || "";
+    c.open = (c.status === "fail");
+  }
+  state.currentName = "";
+  renderRow(c);
+  updateCounts();
+}
+function toolCorsCapable(origin){
+  if (!origin) return false;
+  if (/^https:\/\//i.test(origin)) return true;
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+}
+
+function runSuite(){
+  if (state.running) return;
+  hideBanner();
+  var base = ($("base").value || "").trim().replace(/\/+$/, "");
+  if (!base) { showBanner("请先填写接口地址（例如 https://billing.diytool.online）。", "err"); return; }
+  if (!/^https?:\/\/[^\s]+$/i.test(base)) { showBanner("接口地址格式不对：应形如 https://billing.diytool.online（不要带路径、/api 或空格）。", "err"); return; }
+  state.base = base;
+  state.token = ($("token").value || "").trim();
+  state.mode = document.querySelector('input[name="suite"]:checked').value;
+  state.cleanMode = document.querySelector('input[name="cleanup"]:checked').value;
+  state.autoDisable = !!$("autoDisable").checked;
+
+  if (state.mode === "full") {
+    if (!state.token) { showBanner("完整测试需要先在「管理 Token」里填写 ADMIN_TOKEN（用于调 /admin/api/*）。如果不想填 Token，请改用「只读体检」。", "err"); return; }
+    if (location.protocol === "file:") {
+      showBanner("完整测试不能在 file:// 下运行：浏览器从本地文件发出的 Origin 是 null，而 Worker 的工具白名单 cors_origins 不接受 null（/api/charge 带 Key 的预检与 /tool/api/* 都会被浏览器拦下）。请把本 HTML 放到 https 静态托管（或本机用 http://localhost 起静态服务）后打开再跑完整测试；file:// 下可以用「只读体检」。", "err");
+      return;
+    }
+    var msg = "将在 " + state.base + " 上创建测试数据（工具/等级/场景/价目/Key/调用日志）。\n清理方式：" + (state.cleanMode === "disable" ? "只停用测试工具（保留数据）" : "硬删清理（清不干净时自动停用工具）") + "。\n继续吗？";
+    if (!window.confirm(msg)) return;
+  }
+
+  var defs = (state.mode === "full") ? fullDefs() : readonlyDefs();
+  state.ctx = {};
+  state.startedAt = new Date();
+  state.finishedAt = null;
+  state.lastRunMode = state.mode;
+  state.lastBase = state.base;
+  state.filter = "all";
+  document.querySelectorAll("#segFilter button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-f") === "all"); });
+
+  buildRows(defs);
+  state.running = true;
+  setPill("running", "测试中…");
+  $("btnRun").disabled = true;
+  $("btnRun").textContent = "测试中…";
+  $("runHint").textContent = "正在逐条执行，进度见顶部；点某一行可展开响应体。";
+
+  var ctx = state.ctx;
+
+  function runOne(c){
+    return new Promise(function(resolve){
+      var def = c.def;
+      if (def.skip) { finishCase(c, { skip:true, reason:def.skip }); resolve(); return; }
+      var needErr = null;
+      if (def.need) { try { needErr = def.need(ctx); } catch (e) { needErr = "前置检查异常：" + String((e && e.message) || e); } }
+      if (needErr) { finishCase(c, { skip:true, reason:needErr }); resolve(); return; }
+      c.status = "run"; c.actual = "执行中…"; c.open = false;
+      renderRow(c);
+      state.currentName = c.name;
+      updateCounts();
+      Promise.resolve().then(function(){ return def.run(ctx); }).then(function(res){
+        finishCase(c, res || { pass:false, actual:"无返回", issues:["用例没有返回结果"] });
+        resolve();
+      }, function(e){
+        finishCase(c, { pass:false, actual:"执行异常", issues:["用例执行异常：" + String((e && e.message) || e)], responseText:"" });
+        resolve();
+      });
+    });
+  }
+
+  (async function(){
+    for (var i = 0; i < state.cases.length; i++) {
+      await runOne(state.cases[i]);
+      await sleep(35);
+    }
+    if (state.mode === "full" && state.cleanMode === "purge" && ctx.toolId && !ctx.toolPurged) {
+      var anyCleanupFail = state.cases.some(function(c){ return c.def && c.def.phase === "cleanup" && c.status === "fail"; });
+      if (anyCleanupFail) {
+        var fb = makeFallbackDef(ctx);
+        var c2 = { idx:state.cases.length + 1, def:fb, name:fb.name, expectLabel:fb.expect, status:"pending", actual:"待执行", issues:[], hint:"", note:"", responseText:"", meta:"", skipReason:"", open:false };
+        c2.el = document.createElement("div");
+        listEl.appendChild(c2.el);
+        state.cases.push(c2);
+        if (state.autoDisable) {
+          await runOne(c2);
+        } else {
+          finishCase(c2, { skip:true, reason:"硬删清理没有全部成功，且未开启「自动停用测试工具」：测试数据保留在线上，工具 " + ctx.toolId + " 可能仍为启用状态，请到管理后台手动停用或清理。" });
+        }
+      }
+    }
+    state.running = false;
+    state.finishedAt = new Date();
+    $("btnRun").disabled = false;
+    $("btnRun").textContent = "重新测试";
+    var s = calc();
+    if (s.fail > 0) setPill("", "完成 · 有 " + s.fail + " 项失败");
+    else setPill("done", "完成 · 全部通过" + (s.skip ? "（" + s.skip + " 项跳过）" : ""));
+    $("runHint").textContent = "测试完成：共 " + s.total + " 项，通过 " + s.pass + "，失败 " + s.fail + "，跳过 " + s.skip + "。点「重新测试」可再跑一遍，点「复制结果」拿纯文本报告。";
+    updateCounts();
+  })();
+}
+
+/* ---------------- 纯文本报告 ---------------- */
+function buildReportText(){
+  var s = calc();
+  var lines = [];
+  lines.push("星盘计费 · 接口自动测试报告");
+  lines.push("Worker 版本：" + WORKER_VERSION_LABEL);
+  lines.push("测试档位：" + (state.lastRunMode === "full" ? "完整测试（会写入）" + (state.cleanMode === "disable" ? " · 清理方式：只停用测试工具（保留数据）" : " · 清理方式：硬删清理") : "只读体检（无写入）"));
+  lines.push("接口地址：" + (state.lastBase || state.base));
+  lines.push("页面来源：" + originLabel());
+  lines.push("测试时间：" + (state.startedAt ? fmtTime(state.startedAt) : "—") + (state.finishedAt ? " ~ " + fmtTime(state.finishedAt) : "（未完成）"));
+  lines.push("统计：总计 " + s.total + " · 通过 " + s.pass + " · 失败 " + s.fail + " · 跳过 " + s.skip);
+  lines.push("");
+  state.cases.forEach(function(c){
+    var tag = c.status === "pass" ? "通过" : c.status === "fail" ? "失败" : c.status === "skip" ? "跳过" : "未执行";
+    lines.push("[" + tag + "] " + pad2(c.idx) + ". " + c.name);
+    if (c.status !== "skip") {
+      lines.push("  期望：" + c.expectLabel);
+      lines.push("  实际：" + c.actual);
+    }
+    if (c.status === "skip") lines.push("  说明：" + c.skipReason);
+    (c.issues || []).forEach(function(x){ lines.push("  · 问题：" + x); });
+    if (c.note) lines.push("  备注：" + c.note);
+    if (c.hint) lines.push("  提示：" + c.hint);
+    if (c.meta) lines.push("  请求：" + c.meta);
+    if (c.status === "fail" && c.responseText) lines.push("  响应体：" + clip(prettyBody(c.responseText).replace(/\n/g, " "), 600));
+  });
+  lines.push("");
+  lines.push("（由 星盘计费-自动测试工具.html 生成；管理 Token 仅存在页面内存，未写入报告）");
+  return lines.join("\n");
+}
+function copyReport(){
+  if (!state.cases.length) { showBanner("还没有测试结果：先点「开始测试」。", "info"); return; }
+  var text = buildReportText();
+  function done(ok){
+    if (ok) showBanner("已复制纯文本报告（" + state.cases.length + " 条用例）到剪贴板。", "info");
+    else showBanner("复制失败：浏览器不允许写剪贴板。可手动全选复制（报告内容已输出到控制台）。", "err");
+    if (!ok && window.console) console.log(text);
+  }
+  function fallback(){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    } catch (e) { done(false); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ fallback(); });
+  } else fallback();
+}
+
+/* ---------------- 设置区交互 ---------------- */
+function renderOriginNotice(){
+  var o = pageOrigin();
+  var html;
+  if (o === null) {
+    html = "<b>当前页面来源：null（file:// 本地文件打开）</b><br>" +
+      "本地文件发出的请求 Origin 是 <code>null</code>：调管理接口前，Worker 的 <code>ADMIN_ORIGINS</code> 必须包含 <code>null</code>，否则会被 403 <code>CORS_ORIGIN_NOT_ALLOWED</code> 拦下（浏览器里看起来就像「没网络」），本页会给出修复提示。<br>" +
+      "· <b>只读体检</b>：可在 file:// 直接跑（全部是不带自定义请求头、不触发预检的只读请求 + 无 Token 探测）。<br>" +
+      "· <b>完整测试</b>：需要把本页放到 https 域名或 <code>http://localhost</code> 打开——Worker 的工具白名单不接受 <code>null</code>，/api/charge 与 /tool/api/* 的预检会拦下 file:// 页面。把本文件传到静态托管，或本机起个静态服务即可。";
+  } else {
+    html = "<b>当前页面来源：" + esc(o) + "</b><br>" +
+      "调管理接口需要它出现在 Worker 的 <code>ADMIN_ORIGINS</code> 里（逗号分隔，例如 <code>null," + esc(o) + "</code> 可同时兼容 file:// 和本页）。完整测试会自动把该来源写进测试工具的 <code>cors_origins</code>，清理时随测试工具一并清掉。";
+  }
+  $("originNotice").innerHTML = html;
+}
+function syncModeUi(){
+  var full = document.querySelector('input[name="suite"]:checked').value === "full";
+  $("modeRo").classList.toggle("on", !full);
+  $("modeFull").classList.toggle("on", full);
+  $("fullOpts").style.display = full ? "block" : "none";
+  $("runHint").textContent = full ? "完整测试：会写线上数据，开始前会再确认一次。" : "只读体检：不发任何写入请求，可安全在线上跑。";
+}
+function syncRememberUi(){
+  var on = $("remember").checked;
+  $("rememberWarn").style.display = on ? "block" : "none";
+}
+function saveTokenIfRemembered(){
+  try {
+    if ($("remember").checked) localStorage.setItem(LS_TOKEN, $("token").value || "");
+    else localStorage.removeItem(LS_TOKEN);
+  } catch (e) {}
+}
+
+function init(){
+  /* 主题 */
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(LS_THEME); } catch (e) {}
+  if (!savedTheme) savedTheme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  applyTheme(savedTheme);
+
+  /* 接口地址 */
+  var savedBase = null;
+  try { savedBase = localStorage.getItem(LS_BASE); } catch (e) {}
+  $("base").value = savedBase || DEFAULT_BASE;
+
+  /* Token + 记住开关 */
+  var savedToken = null;
+  try { savedToken = localStorage.getItem(LS_TOKEN); } catch (e) {}
+  if (savedToken) {
+    $("token").value = savedToken;
+    $("remember").checked = true;
+  }
+  syncRememberUi();
+  renderOriginNotice();
+  syncModeUi();
+
+  listEl.innerHTML = '<div class="hint" style="padding:10px 2px">还没有测试结果：选好档位后点上面的「开始测试」，过程会逐条实时显示在这里。</div>';
+  updateCounts();
+  updateFooter();
+
+  $("btnTheme").addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
+  $("remember").addEventListener("change", function(){
+    if ($("remember").checked) {
+      var ok = window.confirm("开启后，管理 Token 会以明文保存在本机 localStorage，本机其他脚本或使用这台设备的人都能读到。确定要记住吗？");
+      if (!ok) { $("remember").checked = false; }
+    }
+    syncRememberUi();
+    saveTokenIfRemembered();
+  });
+  $("token").addEventListener("input", function(){ saveTokenIfRemembered(); });
+  $("base").addEventListener("change", function(){
+    try { localStorage.setItem(LS_BASE, ($("base").value || "").trim()); } catch (e) {}
+  });
+  document.querySelectorAll('input[name="suite"]').forEach(function(r){ r.addEventListener("change", syncModeUi); });
+  $("segFilter").addEventListener("click", function(ev){
+    var b = ev.target.closest("button[data-f]");
+    if (!b) return;
+    state.filter = b.getAttribute("data-f");
+    $("segFilter").querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    applyFilter();
+  });
+  listEl.addEventListener("click", function(ev){
+    var row = ev.target.closest(".case");
+    if (!row) return;
+    var idx = Number(row.getAttribute("data-idx"));
+    var c = state.cases[idx - 1];
+    if (!c) return;
+    if (c.status === "pending" || c.status === "run") return;
+    c.open = !c.open;
+    renderRow(c);
+  });
+  $("btnRun").addEventListener("click", runSuite);
+  $("btnCopy").addEventListener("click", copyReport);
+}
+function applyTheme(theme){
+  document.documentElement.setAttribute("data-theme", theme);
+  $("btnTheme").textContent = theme === "dark" ? "浅色模式" : "深色模式";
+  try { localStorage.setItem(LS_THEME, theme); } catch (e) {}
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>
